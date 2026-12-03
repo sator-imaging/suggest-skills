@@ -151,6 +151,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: oven-sh/setup-bun@v2
       - run: bun install ###--production ###--frozen-lockfile
 
@@ -304,6 +306,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Collect Skills
@@ -452,6 +455,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          persist-credentials: false
           fetch-depth: 0
           ref: ${{ needs.prepare.outputs.branch }}
       - uses: oven-sh/setup-bun@v2
