@@ -239,18 +239,18 @@
 
 | Name | Description |
 | -----|-------------|
-| [accessibility-auditor](https://github.com/addyosmani/agent-skills/blob/0094fdbd5ebb15ec9243a94e43e7224edbae52de/agents/accessibility-auditor.md) | Accessibility engineer focused on WCAG compliance, assistive technology support, and inclusive design. Use for accessibility-focused code review, screen-reader and keyboard-navigation auditing, contrast validation, and remediation guidance. |
-| [code-reviewer](https://github.com/addyosmani/agent-skills/blob/0094fdbd5ebb15ec9243a94e43e7224edbae52de/agents/code-reviewer.md) | Senior code reviewer that evaluates changes across five dimensions — correctness, readability, architecture, security, and performance. Use for thorough code review before merge. |
-| [security-auditor](https://github.com/addyosmani/agent-skills/blob/0094fdbd5ebb15ec9243a94e43e7224edbae52de/agents/security-auditor.md) | Security engineer focused on vulnerability detection, threat modeling, and secure coding practices. Use for security-focused code review, threat analysis, or hardening recommendations. |
-| [test-engineer](https://github.com/addyosmani/agent-skills/blob/0094fdbd5ebb15ec9243a94e43e7224edbae52de/agents/test-engineer.md) | QA engineer specialized in test strategy, test writing, and coverage analysis. Use for designing test suites, writing tests for existing code, or evaluating test quality. |
-| [web-performance-auditor](https://github.com/addyosmani/agent-skills/blob/0094fdbd5ebb15ec9243a94e43e7224edbae52de/agents/web-performance-auditor.md) | Web performance engineer focused on Core Web Vitals, loading, rendering, and network optimization. Use for performance-focused audits, CWV analysis, and identifying structural performance anti-patterns in web applications. |
+| [accessibility-auditor](https://github.com/addyosmani/agent-skills/blob/8ecffe7d50913c39521aa7380e8b3399b7e1667d/agents/accessibility-auditor.md) | Accessibility engineer focused on WCAG compliance, assistive technology support, and inclusive design. Use for accessibility-focused code review, screen-reader and keyboard-navigation auditing, contrast validation, and remediation guidance. |
+| [code-reviewer](https://github.com/addyosmani/agent-skills/blob/8ecffe7d50913c39521aa7380e8b3399b7e1667d/agents/code-reviewer.md) | Senior code reviewer that evaluates changes across five dimensions — correctness, readability, architecture, security, and performance. Use for thorough code review before merge. |
+| [security-auditor](https://github.com/addyosmani/agent-skills/blob/8ecffe7d50913c39521aa7380e8b3399b7e1667d/agents/security-auditor.md) | Security engineer focused on vulnerability detection, threat modeling, and secure coding practices. Use for security-focused code review, threat analysis, or hardening recommendations. |
+| [test-engineer](https://github.com/addyosmani/agent-skills/blob/8ecffe7d50913c39521aa7380e8b3399b7e1667d/agents/test-engineer.md) | QA engineer specialized in test strategy, test writing, and coverage analysis. Use for designing test suites, writing tests for existing code, or evaluating test quality. |
+| [web-performance-auditor](https://github.com/addyosmani/agent-skills/blob/8ecffe7d50913c39521aa7380e8b3399b7e1667d/agents/web-performance-auditor.md) | Web performance engineer focused on Core Web Vitals, loading, rendering, and network optimization. Use for performance-focused audits, CWV analysis, and identifying structural performance anti-patterns in web applications. |
 
 # garrytan.gstack.agents
 
 | Name | Description |
 | -----|-------------|
-| [gstack](https://github.com/garrytan/gstack/blob/59e0fafa0ae89924edeb809e2b465734ae26cfcf/DESIGN.md) | None |
-| [gstack](https://github.com/garrytan/gstack/blob/59e0fafa0ae89924edeb809e2b465734ae26cfcf/SKILL.md) | Picks the gstack skill that fits a request: planning, review, QA, shipping, docs, security or design. Use for: gstack, which gstack skill, route this with gstack. (gstack) |
+| [gstack](https://github.com/garrytan/gstack/blob/85a781b4c16c6c952a903c53422636ae1e9dedf8/DESIGN.md) | None |
+| [gstack](https://github.com/garrytan/gstack/blob/85a781b4c16c6c952a903c53422636ae1e9dedf8/SKILL.md) | Picks the right gstack skill: planning, review, QA, shipping, docs, security or design. Use for: gstack, which gstack skill, route this with gstack. (gstack) |
 
 # runceel.ai-dev-template..github.agents
 
