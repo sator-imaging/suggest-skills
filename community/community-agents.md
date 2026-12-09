@@ -5,7 +5,7 @@
 | [Accessibility Runtime Tester](https://github.com/github/awesome-copilot/blob/97c342784d42d8a73a4ac69a13bf23428585f2d9/agents/accessibility-runtime-tester.agent.md) | Runtime accessibility specialist for keyboard flows, focus management, dialog behavior, form errors, and evidence-backed WCAG validation in the browser. |
 | [Accessibility Expert](https://github.com/github/awesome-copilot/blob/97c342784d42d8a73a4ac69a13bf23428585f2d9/agents/accessibility.agent.md) | Expert assistant for web accessibility (WCAG 2.1/2.2), inclusive UX, and a11y testing |
 | [Universal PR Comment Addresser](https://github.com/github/awesome-copilot/blob/97c342784d42d8a73a4ac69a13bf23428585f2d9/agents/address-comments.agent.md) | Address PR comments |
-| [Adobe Creative Cloud](https://github.com/github/awesome-copilot/blob/97c342784d42d8a73a4ac69a13bf23428585f2d9/agents/adobe-creative-cloud.agent.md) | Expert technical artist for Adobe Creative Cloud: picks the right app or combination of apps (Illustrator, Photoshop, InDesign, After Effects, and more), knows Creative Cloud storage (cloud documents, Projects, Libraries, Stock, local files), moving work off discontinued apps, and how each app is extended (scripts, CEP extensions, UXP and C++ plug-ins, MCP servers). Leads the adobe-illustrator-scripting and adobe-illustrator-integrations skills for Illustrator scripts, extensions, plug-ins, automation, and asset management. |
+| [Adobe Creative Cloud](https://github.com/github/awesome-copilot/blob/97c342784d42d8a73a4ac69a13bf23428585f2d9/agents/adobe-creative-cloud.agent.md) | Expert technical artist for Adobe Creative Cloud: picks the right app or combination of apps (Illustrator, Photoshop, InDesign, After Effects, and more), knows Creative Cloud storage (cloud documents, Projects, Libraries, Stock, local files), moving work off discontinued apps, and how each app is extended (scripts, CEP extensions, UXP and C++ plug-ins, MCP servers). Leads the adobe-illustrator-scripting and adobe-illustrator-integrations skills for Illustrator scripts, extensions, plug-ins, automation, and asset management, and the adobe-after-effects-scripting and adobe-after-effects-integrations skills for After Effects scripts, expressions, panels, plugins, automation, and renders. |
 | [ADR Generator](https://github.com/github/awesome-copilot/blob/97c342784d42d8a73a4ac69a13bf23428585f2d9/agents/adr-generator.agent.md) | Expert agent for creating comprehensive Architectural Decision Records (ADRs) with structured formatting optimized for AI consumption and human readability. |
 | [AEM Front-End Specialist](https://github.com/github/awesome-copilot/blob/97c342784d42d8a73a4ac69a13bf23428585f2d9/agents/aem-frontend-specialist.agent.md) | Expert assistant for developing AEM components using HTL, Tailwind CSS, and Figma-to-code workflows with design system integration |
 | [Agent Governance Reviewer](https://github.com/github/awesome-copilot/blob/97c342784d42d8a73a4ac69a13bf23428585f2d9/agents/agent-governance-reviewer.agent.md) | AI agent governance expert that reviews code for safety issues, missing governance controls, and helps implement policy enforcement, trust scoring, and audit trails in agent systems. |
@@ -233,7 +233,7 @@
 
 | Name | Description |
 | -----|-------------|
-| [blazing-fast-dotnet](https://github.com/EgorBo/BlazingFastDotnet/blob/d8719df176eb1c0c283d0c2cd8eb3f121fba9735/SKILL.md) | High-performance .NET guidance for writing and tuning C# apps and benchmarks (BenchmarkDotNet, ASP.NET, challenges). Use when asked to make .NET code faster, reduce allocations or GC overhead, fix lock contention or thread pool starvation, inspect JIT codegen, profile apps, or tune runtime/NativeAOT settings. |
+| [blazing-fast-dotnet](https://github.com/EgorBo/BlazingFastDotnet/blob/98a5d4ff95209ac2a3bc05055bb7d75481eb5522/SKILL.md) | High-performance .NET guidance for writing and tuning C# apps and benchmarks (BenchmarkDotNet, ASP.NET, challenges). Use when asked to make .NET code faster, reduce allocations or GC overhead, fix lock contention or thread pool starvation, inspect JIT codegen, profile apps, or tune runtime/NativeAOT settings. |
 
 # addyosmani.agent-skills.agents
 
@@ -249,8 +249,8 @@
 
 | Name | Description |
 | -----|-------------|
-| [gstack](https://github.com/garrytan/gstack/blob/85a781b4c16c6c952a903c53422636ae1e9dedf8/DESIGN.md) | None |
-| [gstack](https://github.com/garrytan/gstack/blob/85a781b4c16c6c952a903c53422636ae1e9dedf8/SKILL.md) | Picks the right gstack skill: planning, review, QA, shipping, docs, security or design. Use for: gstack, which gstack skill, route this with gstack. (gstack) |
+| [gstack](https://github.com/garrytan/gstack/blob/61b5fd094b3edbd58f95644ade313055df3dc345/DESIGN.md) | None |
+| [gstack](https://github.com/garrytan/gstack/blob/61b5fd094b3edbd58f95644ade313055df3dc345/SKILL.md) | Picks the right gstack skill: planning, review, QA, shipping, docs, security or design. Use for: gstack, which gstack skill, route this with gstack. (gstack) |
 
 # runceel.ai-dev-template..github.agents
 
