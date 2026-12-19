@@ -69,8 +69,8 @@ describe("diff-skills", () => {
     const report = formatSkillDiffReport(diff);
 
     expect(report).toContain("### Skills Changes Summary");
-    expect(report).toContain("- **Added skills**: 1");
-    expect(report).toContain("- **Removed skills**: 1");
+    expect(report).not.toContain("- **Added skills**:");
+    expect(report).not.toContain("- **Removed skills**:");
     expect(report).toContain("<details><summary><b>Added Skills (1)</b></summary>");
     expect(report).toContain("[new-skill](https://github.com/example/repo/tree/main/new-skill)");
     expect(report).toContain("<details><summary><b>Removed Skills (1)</b></summary>");
@@ -85,8 +85,8 @@ describe("diff-skills", () => {
 
     const report = formatSkillDiffReport(diff);
 
-    expect(report).toContain("- **Added skills**: 0");
-    expect(report).toContain("- **Removed skills**: 0");
+    expect(report).not.toContain("- **Added skills**:");
+    expect(report).not.toContain("- **Removed skills**:");
     expect(report).toContain("<details><summary><b>Added Skills (0)</b></summary>\n\n_None_\n\n</details>");
     expect(report).toContain("<details><summary><b>Removed Skills (0)</b></summary>\n\n_None_\n\n</details>");
   });

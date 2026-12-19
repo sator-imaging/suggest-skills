@@ -211,9 +211,6 @@ export function formatSkillDiffReport(diff: SkillDiffResult): string {
   const lines: string[] = [
     "### Skills Changes Summary",
     "",
-    `- **Added skills**: ${addedCount}`,
-    `- **Removed skills**: ${removedCount}`,
-    "",
   ];
 
   lines.push(`<details><summary><b>Added Skills (${addedCount})</b></summary>`);
