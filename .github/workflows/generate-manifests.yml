@@ -152,7 +152,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          persist-credentials: false
+          ## credentials required ## persist-credentials: false
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
       - run: bun install ###--production ###--frozen-lockfile
 
@@ -306,7 +307,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          persist-credentials: false
+          ## credentials required ## persist-credentials: false
+          fetch-depth: 0
           fetch-depth: 0
 
       - name: Collect Skills
