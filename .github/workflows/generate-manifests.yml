@@ -38,11 +38,11 @@ jobs:
 
 
   generate:
-    name: "${{ matrix.url }}"
+    timeout-minutes: 90
     needs:
       - prepare
-    timeout-minutes: 90
 
+    name: "${{ matrix.url }}"
     strategy:
       max-parallel: 1   # To avoid GitHub API rate limit
       fail-fast: true
@@ -103,6 +103,9 @@ jobs:
           - Unity-Technologies/unity-agent-plugin/tree/main/skills
           - nowsprinting/unity-coding-skills
           - cursor/plugins
+          - cloudflare/security-audit-skill
+          - EgorBo/BlazingFastDotnet
+          - CyberAgentGameEntertainment/UnityPerformanceTuningTips2026/tree/main/skills
     env:
       # DO NOT forget add '/' at the end
       OFFICIAL_URL_PREFIXES: |
@@ -141,12 +144,16 @@ jobs:
         phuryn/pm-skills
         cursor/plugins
         nowsprinting/unity-coding-skills
+        cloudflare/security-audit-skill
       GENERATED_DIR: generate/${{ strategy.job-index }}
       BRANCH: ${{ needs.prepare.outputs.branch }}
 
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          ## credentials required ## persist-credentials: false
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
       - run: bun install ###--production ###--frozen-lockfile
 
@@ -300,6 +307,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          ## credentials required ## persist-credentials: false
           fetch-depth: 0
 
       - name: Collect Skills
@@ -448,12 +456,22 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          persist-credentials: false
           fetch-depth: 0
           ref: ${{ needs.prepare.outputs.branch }}
+      - uses: oven-sh/setup-bun@v2
 
       - run: |
+          git fetch origin main
+
+          bun eng/diff-skills.ts \
+            --base origin/main \
+            --head "${{ needs.prepare.outputs.branch }}" \
+            --markdown "skills-diff.md" \
+            --summary
+
           gh pr create \
             --base main \
             --head "${{ needs.prepare.outputs.branch }}" \
             --title "[bot] ${{ github.workflow }}" \
-            --fill
+            --body-file "skills-diff.md"
