@@ -62,42 +62,6 @@ export function clearManifestCache(): void {
 
 export async function downloadGithubFolder(url: string): Promise<DownloadedFile[]> {
   const location = await resolveGithubFolderUrl(url);
-
-  const tarballMap = await downloadTarballFiles(location);
-  if (tarballMap && tarballMap.size > 0) {
-    const rootPath = location.path;
-    const prefix = rootPath ? `${rootPath}/` : "";
-    const results: DownloadedFile[] = [];
-
-    for (const [filePath, bytes] of tarballMap.entries()) {
-      let relativePath: string | null = null;
-      if (!rootPath) {
-        relativePath = filePath;
-      } else if (filePath === rootPath) {
-        relativePath = "";
-      } else if (filePath.startsWith(prefix)) {
-        relativePath = filePath.slice(prefix.length);
-      }
-
-      if (relativePath !== null && relativePath !== "") {
-        if (looksBinary(bytes)) {
-          throw new Error(
-            `File "${filePath}" appears to be binary and cannot be returned as text.`,
-          );
-        }
-        const content = new TextDecoder("utf-8").decode(bytes);
-        results.push({
-          path: relativePath,
-          content,
-        });
-      }
-    }
-
-    if (results.length > 0) {
-      return results;
-    }
-  }
-
   return downloadDirectory(location, location.path);
 }
 
@@ -290,6 +254,15 @@ async function downloadDirectory(
   virtualPath = location.path,
   ancestry = new Set<string>(),
 ): Promise<DownloadedFile[]> {
+  return downloadDirectoryByEntries(location, rootPath, virtualPath, ancestry);
+}
+
+async function downloadDirectoryByEntries(
+  location: GithubDirectoryLocation,
+  rootPath: string,
+  virtualPath = location.path,
+  ancestry = new Set<string>(),
+): Promise<DownloadedFile[]> {
   if (ancestry.has(location.path)) {
     throw new Error(`Detected recursive GitHub symlink cycle at "${location.path}".`);
   }
@@ -324,7 +297,7 @@ async function downloadDirectoryEntry(
   const virtualEntryPath = remapEntryPath(entry.path, location.path, virtualPath);
 
   if (entry.type === "dir") {
-    return downloadDirectory(
+    return downloadDirectoryByEntries(
       {
         ...location,
         path: entry.path,
@@ -342,17 +315,17 @@ async function downloadDirectoryEntry(
 
     const resolvedTargetPath = resolveRepoRelativeSymlinkPath(entry.path, entry.target);
 
-    if (resolvedTargetPath) {
-      return downloadDirectory(
-        {
-          ...location,
-          path: resolvedTargetPath,
-        },
-        rootPath,
-        virtualEntryPath,
-        new Set(ancestry),
-      );
+    if (!resolvedTargetPath) {
+      throw new Error(`Unable to resolve GitHub symlink at "${entry.path}" within the repository.`);
     }
+
+    return downloadRepositoryPath(
+      location,
+      resolvedTargetPath,
+      rootPath,
+      virtualEntryPath,
+      new Set([...ancestry, entry.path]),
+    );
   }
 
   if (entry.type !== "file") {
@@ -360,6 +333,68 @@ async function downloadDirectoryEntry(
   }
 
   return [await downloadFileEntry(entry.download_url, virtualEntryPath, rootPath)];
+}
+
+async function downloadRepositoryPath(
+  location: GithubDirectoryLocation,
+  path: string,
+  rootPath: string,
+  virtualPath: string,
+  ancestry: ReadonlySet<string>,
+): Promise<DownloadedFile[]> {
+  if (ancestry.has(path)) {
+    throw new Error(`Detected recursive GitHub symlink cycle at "${path}".`);
+  }
+
+  let response;
+  try {
+    const octokit = getOctokit();
+    response = await octokit.rest.repos.getContent({
+      owner: location.owner,
+      repo: location.repo,
+      path,
+      ref: location.ref,
+    });
+  } catch (error: any) {
+    throw new Error(formatOctokitError(error));
+  }
+
+  if (Array.isArray(response.data)) {
+    return downloadDirectory(
+      { ...location, path },
+      rootPath,
+      virtualPath,
+      new Set(ancestry),
+    );
+  }
+
+  const entry = response.data as GithubContentEntry;
+
+  if (entry.type === "file") {
+    return [await downloadFileEntry(entry.download_url, virtualPath, rootPath)];
+  }
+
+  if (entry.type === "symlink") {
+    if (entry.download_url) {
+      return [await downloadFileEntry(entry.download_url, virtualPath, rootPath)];
+    }
+
+    const resolvedTargetPath = resolveRepoRelativeSymlinkPath(entry.path, entry.target);
+
+    if (!resolvedTargetPath) {
+      throw new Error(`Unable to resolve GitHub symlink at "${entry.path}" within the repository.`);
+    }
+
+    return downloadRepositoryPath(
+      location,
+      resolvedTargetPath,
+      rootPath,
+      virtualPath,
+      new Set([...ancestry, path]),
+    );
+  }
+
+  throw new Error(`Unsupported GitHub entry type "${entry.type}" at "${entry.path}".`);
 }
 
 export async function listGithubDirectory(
@@ -585,7 +620,22 @@ async function downloadFileEntry(
     throw new Error(`Missing download URL for "${path}".`);
   }
 
-  const content = await fetchTextContent(downloadUrl, `File "${path}"`);
+  const octokit = getOctokit();
+  const response = await octokit.request(`GET ${downloadUrl}`, {
+    request: {
+      parseSuccessResponseBody: false,
+    },
+  });
+  const headers = new Headers();
+  const contentType = response.headers["content-type"];
+  if (typeof contentType === "string") {
+    headers.set("content-type", contentType);
+  }
+  const content = await readTextResponse(
+    new Response(response.data, { headers }),
+    `File "${path}"`,
+    downloadUrl,
+  );
 
   return {
     path: toRelativePath(path, rootPath),
