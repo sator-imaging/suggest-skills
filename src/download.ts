@@ -1,6 +1,4 @@
-import zlib from "node:zlib";
 import { Octokit } from "@octokit/rest";
-import * as tar from "tar";
 import { gunzipSync } from "node:zlib";
 import { Fibers } from "ts-fibers";
 import type { GithubDirectoryLocation } from "./utils.js";
@@ -64,42 +62,6 @@ export function clearManifestCache(): void {
 
 export async function downloadGithubFolder(url: string): Promise<DownloadedFile[]> {
   const location = await resolveGithubFolderUrl(url);
-
-  const tarballMap = await downloadTarballFiles(location);
-  if (tarballMap && tarballMap.size > 0) {
-    const rootPath = location.path;
-    const prefix = rootPath ? `${rootPath}/` : "";
-    const results: DownloadedFile[] = [];
-
-    for (const [filePath, bytes] of tarballMap.entries()) {
-      let relativePath: string | null = null;
-      if (!rootPath) {
-        relativePath = filePath;
-      } else if (filePath === rootPath) {
-        relativePath = "";
-      } else if (filePath.startsWith(prefix)) {
-        relativePath = filePath.slice(prefix.length);
-      }
-
-      if (relativePath !== null && relativePath !== "") {
-        if (looksBinary(bytes)) {
-          throw new Error(
-            `File "${filePath}" appears to be binary and cannot be returned as text.`,
-          );
-        }
-        const content = new TextDecoder("utf-8").decode(bytes);
-        results.push({
-          path: relativePath,
-          content,
-        });
-      }
-    }
-
-    if (results.length > 0) {
-      return results;
-    }
-  }
-
   return downloadDirectory(location, location.path);
 }
 
@@ -292,159 +254,7 @@ async function downloadDirectory(
   virtualPath = location.path,
   ancestry = new Set<string>(),
 ): Promise<DownloadedFile[]> {
-  try {
-    return await downloadDirectoryViaArchive(location, rootPath);
-  } catch {
-    return downloadDirectoryByEntries(location, rootPath, virtualPath, ancestry);
-  }
-}
-
-type TarEntry = {
-  type: "dir" | "file" | "symlink";
-  linkpath: string;
-  data: Uint8Array;
-};
-
-async function parseTarArchive(tarBuffer: Uint8Array): Promise<Map<string, TarEntry>> {
-  const entries = new Map<string, TarEntry>();
-  const parser = new tar.Parser();
-
-  parser.on("entry", (entry: tar.ReadEntry) => {
-    const chunks: Uint8Array[] = [];
-    entry.on("data", (chunk: Uint8Array) => chunks.push(chunk));
-    entry.on("end", () => {
-      const normalizedPath = entry.path.replace(/\/+$/u, "");
-      if (normalizedPath && normalizedPath !== "pax_global_header") {
-        entries.set(normalizedPath, {
-          type: entry.type === "Directory" ? "dir" : entry.type === "SymbolicLink" ? "symlink" : "file",
-          linkpath: entry.linkpath || "",
-          data: Buffer.concat(chunks),
-        });
-      }
-    });
-    entry.resume();
-  });
-
-  await new Promise<void>((resolve, reject) => {
-    parser.on("end", resolve);
-    parser.on("error", reject);
-    parser.write(Buffer.from(tarBuffer));
-    parser.end();
-  });
-
-  return entries;
-}
-
-async function downloadDirectoryViaArchive(
-  location: GithubDirectoryLocation,
-  rootPath: string,
-): Promise<DownloadedFile[]> {
-  const octokit = getOctokit();
-  const response = await octokit.rest.repos.downloadTarballArchive({
-    owner: location.owner,
-    repo: location.repo,
-    ref: location.ref,
-  });
-
-  const gzBuffer = Buffer.from(response.data as ArrayBuffer);
-  const tarBuffer = zlib.gunzipSync(gzBuffer);
-  const entriesMap = await parseTarArchive(tarBuffer);
-
-  let rootPrefix = "";
-  for (const key of entriesMap.keys()) {
-    const firstPart = key.split("/")[0];
-    if (firstPart) {
-      rootPrefix = firstPart;
-      break;
-    }
-  }
-
-  if (!rootPrefix) {
-    throw new Error("Empty tarball archive.");
-  }
-
-  const repoTargetPath = location.path
-    ? `${rootPrefix}/${location.path}`
-    : rootPrefix;
-
-  const prefixWithSlash = `${repoTargetPath}/`;
-  const results: DownloadedFile[] = [];
-
-  for (const [key, entry] of entriesMap.entries()) {
-    if (key !== repoTargetPath && !key.startsWith(prefixWithSlash)) {
-      continue;
-    }
-
-    const relativeSubPath = key === repoTargetPath ? "" : key.slice(prefixWithSlash.length);
-    const itemVirtualPath = relativeSubPath
-      ? `${location.path}/${relativeSubPath}`.replace(/^\/+/u, "")
-      : location.path;
-
-    if (entry.type === "file") {
-      const content = decodeTarDataAsText(entry.data, itemVirtualPath);
-      results.push({
-        path: toRelativePath(itemVirtualPath, rootPath),
-        content,
-      });
-    } else if (entry.type === "symlink") {
-      const resolvedPath = resolveRepoRelativeSymlinkPath(key, entry.linkpath);
-      if (resolvedPath) {
-        const fullResolved = `${rootPrefix}/${resolvedPath}`;
-        if (!fullResolved.startsWith(`${rootPrefix}/`) && fullResolved !== rootPrefix) {
-          throw new Error(`Symlink at "${itemVirtualPath}" points outside the target repository archive.`);
-        }
-
-        const targetEntry = entriesMap.get(fullResolved);
-        if (targetEntry?.type === "file") {
-          const content = decodeTarDataAsText(targetEntry.data, itemVirtualPath);
-          results.push({
-            path: toRelativePath(itemVirtualPath, rootPath),
-            content,
-          });
-        } else if (targetEntry?.type === "dir" || !targetEntry) {
-          const targetPrefixWithSlash = `${fullResolved}/`;
-          for (const [targetKey, subEntry] of entriesMap.entries()) {
-            if (targetKey.startsWith(targetPrefixWithSlash) && subEntry.type === "file") {
-              const subRelative = targetKey.slice(targetPrefixWithSlash.length);
-              const subVirtualPath = `${itemVirtualPath}/${subRelative}`;
-              const content = decodeTarDataAsText(subEntry.data, subVirtualPath);
-              results.push({
-                path: toRelativePath(subVirtualPath, rootPath),
-                content,
-              });
-            }
-          }
-        }
-      }
-    }
-  }
-
-  if (results.length === 0) {
-    throw new Error(`Path "${location.path}" not found in tarball archive.`);
-  }
-
-  return results;
-}
-
-function decodeTarDataAsText(bytes: Uint8Array, virtualPath: string): string {
-  const textEncoding = detectTextEncoding(null, virtualPath);
-
-  if (looksBinary(bytes) && !textEncoding) {
-    throw new Error(`File "${virtualPath}" appears to be binary and cannot be returned as text.`);
-  }
-
-  if (textEncoding) {
-    return decodeTextBytes(bytes, textEncoding);
-  }
-
-  if (bytes.length >= 2 && bytes[0] === 255 && bytes[1] === 254) {
-    return decodeTextBytes(bytes, "utf-16le");
-  }
-  if (bytes.length >= 2 && bytes[0] === 254 && bytes[1] === 255) {
-    return decodeTextBytes(bytes, "utf-16be");
-  }
-
-  return new TextDecoder("utf-8").decode(bytes);
+  return downloadDirectoryByEntries(location, rootPath, virtualPath, ancestry);
 }
 
 async function downloadDirectoryByEntries(
@@ -505,17 +315,17 @@ async function downloadDirectoryEntry(
 
     const resolvedTargetPath = resolveRepoRelativeSymlinkPath(entry.path, entry.target);
 
-    if (resolvedTargetPath) {
-      return downloadDirectoryByEntries(
-        {
-          ...location,
-          path: resolvedTargetPath,
-        },
-        rootPath,
-        virtualEntryPath,
-        new Set(ancestry),
-      );
+    if (!resolvedTargetPath) {
+      throw new Error(`Unable to resolve GitHub symlink at "${entry.path}" within the repository.`);
     }
+
+    return downloadRepositoryPath(
+      location,
+      resolvedTargetPath,
+      rootPath,
+      virtualEntryPath,
+      new Set([...ancestry, entry.path]),
+    );
   }
 
   if (entry.type !== "file") {
@@ -523,6 +333,68 @@ async function downloadDirectoryEntry(
   }
 
   return [await downloadFileEntry(entry.download_url, virtualEntryPath, rootPath)];
+}
+
+async function downloadRepositoryPath(
+  location: GithubDirectoryLocation,
+  path: string,
+  rootPath: string,
+  virtualPath: string,
+  ancestry: ReadonlySet<string>,
+): Promise<DownloadedFile[]> {
+  if (ancestry.has(path)) {
+    throw new Error(`Detected recursive GitHub symlink cycle at "${path}".`);
+  }
+
+  let response;
+  try {
+    const octokit = getOctokit();
+    response = await octokit.rest.repos.getContent({
+      owner: location.owner,
+      repo: location.repo,
+      path,
+      ref: location.ref,
+    });
+  } catch (error: any) {
+    throw new Error(formatOctokitError(error));
+  }
+
+  if (Array.isArray(response.data)) {
+    return downloadDirectory(
+      { ...location, path },
+      rootPath,
+      virtualPath,
+      new Set(ancestry),
+    );
+  }
+
+  const entry = response.data as GithubContentEntry;
+
+  if (entry.type === "file") {
+    return [await downloadFileEntry(entry.download_url, virtualPath, rootPath)];
+  }
+
+  if (entry.type === "symlink") {
+    if (entry.download_url) {
+      return [await downloadFileEntry(entry.download_url, virtualPath, rootPath)];
+    }
+
+    const resolvedTargetPath = resolveRepoRelativeSymlinkPath(entry.path, entry.target);
+
+    if (!resolvedTargetPath) {
+      throw new Error(`Unable to resolve GitHub symlink at "${entry.path}" within the repository.`);
+    }
+
+    return downloadRepositoryPath(
+      location,
+      resolvedTargetPath,
+      rootPath,
+      virtualPath,
+      new Set([...ancestry, path]),
+    );
+  }
+
+  throw new Error(`Unsupported GitHub entry type "${entry.type}" at "${entry.path}".`);
 }
 
 export async function listGithubDirectory(
@@ -748,7 +620,22 @@ async function downloadFileEntry(
     throw new Error(`Missing download URL for "${path}".`);
   }
 
-  const content = await fetchTextContent(downloadUrl, `File "${path}"`);
+  const octokit = getOctokit();
+  const response = await octokit.request(`GET ${downloadUrl}`, {
+    request: {
+      parseSuccessResponseBody: false,
+    },
+  });
+  const headers = new Headers();
+  const contentType = response.headers["content-type"];
+  if (typeof contentType === "string") {
+    headers.set("content-type", contentType);
+  }
+  const content = await readTextResponse(
+    new Response(response.data, { headers }),
+    `File "${path}"`,
+    downloadUrl,
+  );
 
   return {
     path: toRelativePath(path, rootPath),
