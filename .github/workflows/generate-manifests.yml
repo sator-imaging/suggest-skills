@@ -309,7 +309,6 @@ jobs:
         with:
           ## credentials required ## persist-credentials: false
           fetch-depth: 0
-          fetch-depth: 0
 
       - name: Collect Skills
         run: |
