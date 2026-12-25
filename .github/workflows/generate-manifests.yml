@@ -106,6 +106,8 @@ jobs:
           - cloudflare/security-audit-skill
           - EgorBo/BlazingFastDotnet
           - CyberAgentGameEntertainment/UnityPerformanceTuningTips2026/tree/main/skills
+          - kociden/sakurai-skill/tree/main/skills
+          - kokuren333/Sakurai-Skills/tree/main/skills
     env:
       # DO NOT forget add '/' at the end
       OFFICIAL_URL_PREFIXES: |
