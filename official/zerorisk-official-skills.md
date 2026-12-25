@@ -561,8 +561,8 @@
 
 | Name | Description | Bundled Assets | Security Risk |
 | -----|-------------|----------------|---|
-| [open-source](https://github.com/browser-use/browser-use/tree/7d7ab726c81699237ecfebb0481ada5496ce65e3/skills/open-source) | Reference for writing Python code against the browser-use 1.0 open-source library (Agent, Browser, Tools, models, sensitive data, results). Use it whenever the user writes code that imports from browser_use, asks about Agent or Browser options, supported models, custom tools, or migrating from browser-use 0.x. Do NOT use this for Cloud API/SDK usage or pricing (use the cloud skill), or for driving a browser through the CLI (use the browser-use skill). | None | 0 (SAFE) |
-| [remote-browser](https://github.com/browser-use/browser-use/tree/7d7ab726c81699237ecfebb0481ada5496ce65e3/skills/remote-browser) | Controls an isolated Browser Use Cloud browser from a sandboxed machine with the current Browser Use CLI. | None | 0 (SAFE) |
+| [open-source](https://github.com/browser-use/browser-use/tree/6120b67e94a22e78d71ee334b1c4ce1c680b00cb/skills/open-source) | Reference for writing Python code against the browser-use 1.0 open-source library (Agent, Browser, Tools, models, sensitive data, results). Use it whenever the user writes code that imports from browser_use, asks about Agent or Browser options, supported models, custom tools, or migrating from browser-use 0.x. Do NOT use this for Cloud API/SDK usage or pricing (use the cloud skill), or for driving a browser through the CLI (use the browser-use skill). | None | 0 (SAFE) |
+| [remote-browser](https://github.com/browser-use/browser-use/tree/6120b67e94a22e78d71ee334b1c4ce1c680b00cb/skills/remote-browser) | Controls an isolated Browser Use Cloud browser from a sandboxed machine with the current Browser Use CLI. | None | 0 (SAFE) |
 
 # cloudflare.security-audit-skill.skills
 
