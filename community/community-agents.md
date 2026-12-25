@@ -99,6 +99,7 @@
 | [Implementation Plan Generation Mode](https://github.com/github/awesome-copilot/blob/a8bff999198a5d2a5b777893e70d0a3639e3a701/agents/implementation-plan.agent.md) | Generate an implementation plan for new features or refactoring existing code. |
 | [VS Code Insiders Accessibility Tracker](https://github.com/github/awesome-copilot/blob/a8bff999198a5d2a5b777893e70d0a3639e3a701/agents/insiders-a11y-tracker.agent.md) | Specialized agent for tracking and analyzing accessibility improvements in VS Code Insiders builds |
 | [interview-prep](https://github.com/github/awesome-copilot/blob/a8bff999198a5d2a5b777893e70d0a3639e3a701/agents/interview-prep.agent.md) | Technical interview coach for software engineers. Runs mock interviews, coaches system design, structures behavioral answers using STAR, and researches companies before interviews. |
+| [iOS Swift Master](https://github.com/github/awesome-copilot/blob/a8bff999198a5d2a5b777893e70d0a3639e3a701/agents/ios-swift-master.agent.md) | Principal Apple platform engineer for Swift 6.4, SwiftUI and SwiftData (iOS 27, Xcode 27). Writes, reviews, migrates, tests and debugs Swift code. |
 | [Universal Janitor](https://github.com/github/awesome-copilot/blob/a8bff999198a5d2a5b777893e70d0a3639e3a701/agents/janitor.agent.md) | Perform janitorial tasks on any codebase including cleanup, simplification, and tech debt remediation. |
 | [Java MCP Expert](https://github.com/github/awesome-copilot/blob/a8bff999198a5d2a5b777893e70d0a3639e3a701/agents/java-mcp-expert.agent.md) | Expert assistant for developing Model Context Protocol (MCP) servers in Java with the MCP Java SDK 2.x |
 | [JFrog Security Agent](https://github.com/github/awesome-copilot/blob/a8bff999198a5d2a5b777893e70d0a3639e3a701/agents/jfrog-sec.agent.md) | The dedicated Application Security agent for automated security remediation. Verifies package and version compliance, and suggests vulnerability fixes using JFrog security intelligence. |
@@ -248,8 +249,8 @@
 
 | Name | Description |
 | -----|-------------|
-| [gstack](https://github.com/garrytan/gstack/blob/c036fbc0ef3c26eaa7d2e7813eaaa2be57afcda2/DESIGN.md) | None |
-| [gstack](https://github.com/garrytan/gstack/blob/c036fbc0ef3c26eaa7d2e7813eaaa2be57afcda2/SKILL.md) | Picks the right gstack skill: planning, review, QA, shipping, docs, security or design. Use for: gstack, which gstack skill, route this with gstack. (gstack) |
+| [gstack](https://github.com/garrytan/gstack/blob/ab586066f7d5bbad440d78f3e0c02d6b455def2e/DESIGN.md) | None |
+| [gstack](https://github.com/garrytan/gstack/blob/ab586066f7d5bbad440d78f3e0c02d6b455def2e/SKILL.md) | Picks the right gstack skill: planning, review, QA, shipping, docs, security or design. Use for: gstack, which gstack skill, route this with gstack. (gstack) |
 
 # runceel.ai-dev-template..github.agents
 
