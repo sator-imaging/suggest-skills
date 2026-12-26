@@ -94,6 +94,19 @@ describe("downloadGithubFolder", () => {
     ]);
   });
 
+  test("downloads file symlinks without a download URL", async () => {
+    const files = await downloadGithubFolder(
+      "https://github.com/octo/demo/tree/main/skills/file-symlink-fallback-skill",
+    );
+
+    expect(files).toEqual([
+      {
+        path: "linked-palette.json",
+        content: "{\n  \"accent\": \"blue\"\n}\n",
+      },
+    ]);
+  });
+
   test("downloads sibling files concurrently while preserving result order", async () => {
     let resolveFirstFile: ((response: Response) => void) | undefined;
     let resolveFirstFileStarted: (() => void) | undefined;
@@ -419,6 +432,31 @@ async function fetchMock(input: string | URL | Request): Promise<Response> {
           "https://raw.githubusercontent.com/octo/demo/main/shared-assets/template.txt",
       },
     ]);
+  }
+
+  if (
+    url ===
+    "https://api.github.com/repos/octo/demo/contents/skills/file-symlink-fallback-skill?ref=main"
+  ) {
+    return Response.json([
+      {
+        type: "symlink",
+        path: "skills/file-symlink-fallback-skill/linked-palette.json",
+        download_url: null,
+        target: "../shared-assets/palette.json",
+      },
+    ]);
+  }
+
+  if (
+    url ===
+    "https://api.github.com/repos/octo/demo/contents/skills/shared-assets/palette.json?ref=main"
+  ) {
+    return Response.json({
+      type: "file",
+      path: "skills/shared-assets/palette.json",
+      download_url: "https://raw.githubusercontent.com/octo/demo/main/skills/shared-assets/palette.json",
+    });
   }
 
   if (
